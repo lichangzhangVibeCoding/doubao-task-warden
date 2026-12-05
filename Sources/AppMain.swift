@@ -25,7 +25,6 @@ struct AppMain {
         let delegate = AppDelegate()
         let application = NSApplication.shared
         application.delegate = delegate
-        application.setActivationPolicy(.accessory)
         withExtendedLifetime(delegate) {
             application.run()
         }

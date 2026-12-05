@@ -575,6 +575,13 @@ struct SettingsView: View {
                         get: { monitor.settings.showOlderSessions },
                         set: { monitor.settings.showOlderSessions = $0 }
                     ))
+                    Toggle("在 Dock 中显示图标", isOn: Binding(
+                        get: { monitor.settings.showDockIcon },
+                        set: { value in
+                            monitor.settings.showDockIcon = value
+                            NSApp.setActivationPolicy(value ? .regular : .accessory)
+                        }
+                    ))
                 }
                 .toggleStyle(.checkbox)
                 .font(.system(size: 11.5))
@@ -590,6 +597,8 @@ struct SettingsView: View {
                     monitor.settings.autoAckWhenFocused = true
                     monitor.settings.deepCheck = true
                     monitor.settings.showOlderSessions = false
+                    monitor.settings.showDockIcon = true
+                    NSApp.setActivationPolicy(.regular)
                     monitor.settings.cliPathOverride = ""
                     monitor.settings.demoMode = false
                     cliPath = ""

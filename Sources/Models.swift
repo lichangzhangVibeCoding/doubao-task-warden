@@ -111,6 +111,10 @@ final class AppSettings: ObservableObject {
     @Published var showOlderSessions: Bool {
         didSet { UserDefaults.standard.set(showOlderSessions, forKey: "showOlderSessions") }
     }
+    /// 是否在 Dock 里显示图标（默认显示，方便找到应用）
+    @Published var showDockIcon: Bool {
+        didSet { UserDefaults.standard.set(showDockIcon, forKey: "showDockIcon") }
+    }
     @Published var cliPathOverride: String {
         didSet { UserDefaults.standard.set(cliPathOverride, forKey: "cliPathOverride") }
     }
@@ -130,6 +134,7 @@ final class AppSettings: ObservableObject {
             "autoAckWhenFocused": true,
             "deepCheck": true,
             "showOlderSessions": false,
+            "showDockIcon": true,
             "cliPathOverride": "",
             "demoMode": false,
             "sessionLimit": 80
@@ -140,6 +145,7 @@ final class AppSettings: ObservableObject {
         autoAckWhenFocused = d.bool(forKey: "autoAckWhenFocused")
         deepCheck = d.bool(forKey: "deepCheck")
         showOlderSessions = d.bool(forKey: "showOlderSessions")
+        showDockIcon = d.bool(forKey: "showDockIcon")
         cliPathOverride = d.string(forKey: "cliPathOverride") ?? ""
         demoMode = d.bool(forKey: "demoMode")
         sessionLimit = d.integer(forKey: "sessionLimit")

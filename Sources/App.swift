@@ -4,17 +4,18 @@ import ServiceManagement
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var statusItem: NSStatusItem!
+    private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private var dashboardController: DashboardWindowController?
     private var badgeTimer: Timer?
     private let monitor = Monitor.shared
+    private let floating = FloatingEntryController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
 
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = statusItem.button {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.autosaveName = "DoubaoTaskWarden"
+        if let button = item.button {
             button.image = NSImage(systemSymbolName: "square.stack.3d.up.fill",
                                    accessibilityDescription: "豆包任务管家")
             button.image?.isTemplate = true
@@ -25,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.toolTip = "豆包任务管家"
         }
+        statusItem = item
 
         popover.behavior = .transient
         popover.animates = true
@@ -99,8 +101,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--demo") {
             monitor.forceDemo = true
         }
-        if CommandLine.arguments.contains("--dashboard") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+            self?.ensureEntry()
+        }
+
+        let silent = ["--shot", "--frame", "--pframe", "--notify-test", "--render"].contains {
+            CommandLine.arguments.contains($0)
+        }
+        if !silent {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 self?.showDashboard()
             }
         }
@@ -111,8 +120,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateBadge()
     }
 
+    /// 菜单栏项被系统藏掉时（macOS 26 对本机编译的 App 会出现），改用右上角浮动入口。
+    private func ensureEntry() {
+        guard !CommandLine.arguments.contains("--shot"),
+              !CommandLine.arguments.contains("--frame"),
+              !CommandLine.arguments.contains("--pframe") else { return }
+        if statusItemInMenuBar() { return }
+        floating.show(count: monitor.pendingCount,
+                      target: self,
+                      action: #selector(showDashboard),
+                      menu: { [weak self] in self?.floatingMenu() ?? NSMenu() })
+    }
+
+    private func statusItemInMenuBar() -> Bool {
+        guard let frame = statusItem?.button?.window?.frame,
+              let screen = NSScreen.main, frame.height > 4 else { return false }
+        let inTopBand = frame.minY > screen.frame.height - 60
+        let notAtEdges = frame.minX > 8 && frame.maxX < screen.frame.width - 4
+        return inTopBand && notAtEdges
+    }
+
+    private func floatingMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.addItem(withTitle: "打开看板", action: #selector(showDashboard), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "立即刷新", action: #selector(refreshNow), keyEquivalent: "").target = self
+        menu.addItem(withTitle: monitor.paused ? "继续监控" : "暂停监控",
+                     action: #selector(togglePause), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "隐藏浮动入口", action: #selector(hideFloatingEntry), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "退出", action: #selector(quitApp), keyEquivalent: "").target = self
+        return menu
+    }
+
+    @objc private func hideFloatingEntry() {
+        floating.hide()
+    }
+
+    @objc private func quitApp() {
+        NSApp.terminate(nil)
+    }
+
     private func updateBadge() {
-        guard let button = statusItem.button else { return }
+        floating.update(count: monitor.pendingCount)
+        guard let button = statusItem?.button else { return }
         let pending = monitor.pendingCount
         button.title = pending > 0 ? " \(pending)" : ""
         button.contentTintColor = monitor.paused ? NSColor.tertiaryLabelColor : nil
@@ -131,7 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func togglePopover() {
-        guard let button = statusItem.button else { return }
+        guard let button = statusItem?.button else { return }
         if popover.isShown {
             popover.performClose(nil)
             return
@@ -179,9 +229,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quitItem.target = self
         menu.addItem(quitItem)
 
-        statusItem.menu = menu
-        statusItem.button?.performClick(nil)
-        statusItem.menu = nil
+        statusItem?.menu = menu
+        statusItem?.button?.performClick(nil)
+        statusItem?.menu = nil
     }
 
     private func capture(window: NSWindow?, to path: String) {
@@ -191,6 +241,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let data = rep.representation(using: .png, properties: [:]) {
             try? data.write(to: URL(fileURLWithPath: path))
         }
+    }
+
+    /// Dock 图标可开关：关掉就只留菜单栏（LSUIElement 行为）
+    @objc func applyDockPolicy() {
+        NSApp.setActivationPolicy(monitor.settings.showDockIcon ? .regular : .accessory)
+    }
+
+    /// 点 Dock 图标（或在 Finder 里双击）时，把看板叫出来
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showDashboard()
+        return true
     }
 
     /// 支持 doubaotaskwarden://dashboard 这类深链：桌面快捷方式用它把看板叫出来
@@ -211,8 +272,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             dashboardController = DashboardWindowController(monitor: monitor)
         }
         dashboardController?.showWindow(nil)
-        dashboardController?.window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        if let win = dashboardController?.window {
+            win.collectionBehavior.insert(.moveToActiveSpace)
+            win.makeKeyAndOrderFront(nil)
+            win.orderFrontRegardless()
+        }
     }
 
     @objc private func refreshNow() {
