@@ -193,6 +193,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// 支持 doubaotaskwarden://dashboard 这类深链：桌面快捷方式用它把看板叫出来
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.scheme == "doubaotaskwarden" {
+            switch url.host ?? "" {
+            case "dashboard", "show", "open":
+                showDashboard()
+            default:
+                showDashboard()
+            }
+        }
+    }
+
     @objc func showDashboard() {
         popover.performClose(nil)
         if dashboardController == nil {
