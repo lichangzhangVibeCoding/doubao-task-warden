@@ -1,5 +1,8 @@
 # 豆包任务管家 · Doubao Task Warden
 
+[![Download](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%E4%B8%8B%E8%BD%BD%E6%9C%80%E6%96%B0%E7%89%88-macOS%20arm64-2ea44f?style=for-the-badge)](../../releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
+
 一个 macOS 菜单栏小工具，把豆包（Doubao）里同时进行的多个会话盯住：谁还在生成、谁已经出了结果但你没点开、哪个是两小时前丢下的，一眼看完，点一下直接跳回那条对话。
 
 > 场景很具体：讲课时一边开着豆包干三四件事，有的在项目里、有的是临时起的、有的在置顶，讲完就找不着了。
