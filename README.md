@@ -34,7 +34,7 @@ doubao --export <session_id>        # 单条会话历史，用来算「第几轮
 
 ### 方式一：下载现成的 App（推荐）
 
-1. 到 [Releases](../../releases/latest) 下载 `豆包任务管家-1.0.0-macOS-arm64.zip`，解压后把 `豆包任务管家.app` 拖进「应用程序」。
+1. 到 [Releases](../../releases/latest) 下载 `DoubaoTaskWarden-1.0.0-macOS-arm64.zip`，解压后把 `豆包任务管家.app` 拖进「应用程序」。
 2. 因为没做 Apple 开发者签名，第一次打开会被 Gatekeeper 拦。解除隔离：
 
    ```bash
@@ -51,7 +51,7 @@ doubao --export <session_id>        # 单条会话历史，用来算「第几轮
 需要 Xcode Command Line Tools（`xcode-select --install`），不需要完整 Xcode 工程。
 
 ```bash
-git clone https://github.com/<owner>/doubao-task-warden.git
+git clone https://github.com/lichangzhangVibeCoding/doubao-task-warden.git
 cd doubao-task-warden
 ./build.sh      # 产物在 build/豆包任务管家.app
 ./install.sh    # 编译 + 装到 /Applications + 启动
