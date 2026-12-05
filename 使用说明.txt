@@ -28,3 +28,4 @@
 - 跳转会在豆包客户端新开标签页，这是豆包自身的行为。
 
 开源地址：https://github.com/lichangzhangVibeCoding/doubao-task-warden
+作者：李厂长（视频号 / 抖音：李厂长说AI，微信：weblee）

@@ -177,6 +177,17 @@ docs/              截图
 
 调试参数：`--demo`（假数据展示）、`--notify-test`（弹一条测试提醒）、`--frame <path>` / `--pframe <path>`（输出窗口坐标，配合 `screencapture -R` 自检）。
 
+## 找作者
+
+李厂长，软件公司创始人，团队从 300 人压到 30 人，全流程用 VibeCoding 干活。做企业 AI 转型、私有云智能体，也带人学怎么用 AI 写东西。
+
+- 视频号：**李厂长说AI**
+- 抖音：**李厂长说AI**
+- 微信：**weblee**
+- GitHub：[@lichangzhangVibeCoding](https://github.com/lichangzhangVibeCoding)
+
+工具用得不对劲、想加功能、想拿去改，都欢迎来聊。
+
 ## 许可
 
 MIT License，见 [LICENSE](LICENSE)。
