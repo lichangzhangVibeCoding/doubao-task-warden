@@ -435,14 +435,23 @@ final class Monitor: ObservableObject {
         return records.filter { $0.lastUpdate >= cutoff }
     }
 
+    /// 计数只统计列表里真正看得见的记录，避免"数字比列表多"
     var pendingCount: Int {
         let now = Date()
-        return records.filter { phase(of: $0, now: now) == .pending }.count
+        return visibleRecords().filter { phase(of: $0, now: now) == .pending }.count
     }
 
     var runningCount: Int {
         let now = Date()
-        return records.filter { phase(of: $0, now: now) == .running }.count
+        return visibleRecords().filter { phase(of: $0, now: now) == .running }.count
+    }
+
+    /// 被"显示更早的会话"挡在外面、但确实待查看的条数
+    var hiddenPendingCount: Int {
+        guard !settings.showOlderSessions, !settings.demoMode, !forceDemo else { return 0 }
+        let now = Date()
+        let visible = Set(visibleRecords().map(\.id))
+        return records.filter { !visible.contains($0.id) && phase(of: $0, now: now) == .pending }.count
     }
 
     var unreadBadgeText: String? {

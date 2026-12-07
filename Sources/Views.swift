@@ -380,6 +380,18 @@ struct DashboardView: View {
     @State private var filter: RowFilter = .all
     @State private var query = ""
 
+    private var footerText: String {
+        var text = String(format: "共 %d 个会话 · 待查看 %d · 生成中 %d",
+                          monitor.visibleRecords().count,
+                          monitor.pendingCount,
+                          monitor.runningCount)
+        let hidden = monitor.hiddenPendingCount
+        if hidden > 0 {
+            text += String(format: " · 另有 %d 条更早的待查看（勾选上方可看）", hidden)
+        }
+        return text
+    }
+
     private var filtered: [SessionRecord] {
         let now = Date()
         return monitor.visibleRecords().filter { record in
@@ -460,7 +472,7 @@ struct DashboardView: View {
 
             Divider()
             HStack {
-                Text(String(format: "共 %d 个会话 · 待查看 %d · 生成中 %d", monitor.visibleRecords().count, monitor.pendingCount, monitor.runningCount))
+                Text(footerText)
                     .font(.system(size: 10.5))
                     .foregroundStyle(.tertiary)
                 Spacer()
